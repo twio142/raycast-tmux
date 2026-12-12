@@ -393,7 +393,11 @@ export default function Command() {
     <List
       isLoading={loading}
       isShowingDetail={showPreview && sessions.length > 0}
-      searchBarPlaceholder="Search sessions, windows and panes"
+      // Keep the lone restore / error item visible while typing.
+      filtering={sessions.length > 0}
+      searchBarPlaceholder={!loading && !error && sessions.length === 0
+        ? 'No tmux session found'
+        : 'Search sessions, windows and panes'}
       onSelectionChange={setSelectedId}
       searchBarAccessory={(
         <List.Dropdown tooltip="Show" storeValue onChange={v => setFilter(v as Filter)}>
@@ -404,40 +408,38 @@ export default function Command() {
         </List.Dropdown>
       )}
     >
-      {error
-        ? (
-            <List.EmptyView
-              icon={{ source: Icon.Warning, tintColor: Color.Red }}
-              title="Couldn't list tmux sessions"
-              description={error}
-              actions={(
-                <ActionPanel>
-                  <Action title="Refresh" icon={Icon.ArrowClockwise} onAction={reload} />
-                </ActionPanel>
-              )}
-            />
-          )
-        : (
-            <List.EmptyView
-              icon={Icon.Terminal}
-              title="No Tmux Session Found"
-              description={snapshot
-                ? `Restore from last snapshot at ${formatSnapshot(snapshot)}`
-                : undefined}
-              actions={(
-                <ActionPanel>
-                  {snapshot && (
-                    <Action
-                      title="Restore Sessions"
-                      icon={Icon.ArrowCounterClockwise}
-                      onAction={() => run('Restoring…', restore, { close: true })}
-                    />
-                  )}
-                  <Action title="Refresh" icon={Icon.ArrowClockwise} onAction={reload} />
-                </ActionPanel>
-              )}
-            />
+      {/* Real items, not List.EmptyView: an empty view's actions can't be run. */}
+      {!loading && error && (
+        <List.Item
+          id="error"
+          icon={{ source: Icon.Warning, tintColor: Color.Red }}
+          title="Couldn't list tmux sessions"
+          subtitle={error}
+          actions={(
+            <ActionPanel>
+              <Action title="Refresh" icon={Icon.ArrowClockwise} onAction={reload} />
+            </ActionPanel>
           )}
+        />
+      )}
+      {snapshot && (
+        <List.Item
+          id="restore"
+          icon={Icon.ArrowCounterClockwise}
+          title="Restore"
+          subtitle={`Last snapshot at ${formatSnapshot(snapshot)}`}
+          actions={(
+            <ActionPanel>
+              <Action
+                title="Restore Sessions"
+                icon={Icon.ArrowCounterClockwise}
+                onAction={() => run('Restoring…', restore, { close: true })}
+              />
+              <Action title="Refresh" icon={Icon.ArrowClockwise} onAction={reload} />
+            </ActionPanel>
+          )}
+        />
+      )}
       {sessions.map(s => (
         <List.Section key={s.name} title={s.name}>
           {show('session') && sessionItem(s)}

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "tmux",
+  "title": "Tmux",
+  "description": "Control tmux sessions, windows and panes.",
+  "author": "twio142",
+  "license": "MIT",
+  "categories": [
+    "Developer Tools"
+  ],
+  "icon": "icon.png",
+  "commands": [
+    {
+      "name": "tmux",
+      "title": "Tmux Manager",
+      "description": "List tmux sessions, windows and panes, and attach, select, kill or preview them.",
+      "mode": "view"
+    }
+  ],
+  "preferences": [
+    {
+      "name": "tmuxPath",
+      "type": "textfield",
+      "required": false,
+      "title": "tmux Path",
+      "description": "Absolute path to the tmux binary. Leave empty to try /opt/homebrew/bin/tmux, /usr/local/bin/tmux and /usr/bin/tmux."
+    }
+  ],
+  "scripts": {
+    "build": "ray build -e dist",
+    "dev": "ray develop",
+    "lint": "ray lint"
+  },
+  "dependencies": {
+    "@raycast/api": "^2.15.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.5",
+    "@types/react": "19.3.0",
+    "typescript": "^5.9.3"
+  }
+}
